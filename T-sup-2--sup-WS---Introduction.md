@@ -1,1 +1,1 @@
-Welcome to the T<sup>2</sup>WS wiki!
+Welcome to the T2WS wiki!
