@@ -3,9 +3,14 @@
 ## Documents
 
   * [T2WS - Tiny Tcl Web Server](t2ws#t2ws---tiny-tcl-web-server)
+  * [T<sup>2</sup>WS - Introduction](t2ws-introduction#t\<sup>2\</sup>ws---introduction)
 
 ## Procedures
 
+
+#### A
+
+  * [AddResponse](t2ws#proc-t2wsaddresponse), t2ws
 
 #### C
 
@@ -14,6 +19,7 @@
 #### D
 
   * [DefineMimeType](t2ws#proc-t2wsdefinemimetype), t2ws
+  * [DefinePlugin](t2ws#proc-t2wsdefineplugin), t2ws
   * [DefineRoute](t2ws#proc-t2wsdefineroute), t2ws
   * [DefineStatusCode](t2ws#proc-t2wsdefinestatuscode), t2ws
 
@@ -24,12 +30,13 @@
 
 #### S
 
+  * [SetResponse](t2ws#proc-t2wssetresponse), t2ws
   * [Start](t2ws#proc-t2wsstart), t2ws
   * [Stop](t2ws#proc-t2wsstop), t2ws
 
-#### T
+#### U
 
-  * [t2ws::](t2ws#proc-t2ws)
+  * [UnsetResponse](t2ws#proc-t2wsunsetresponse), t2ws
 
 #### W
 
