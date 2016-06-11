@@ -59,20 +59,20 @@ The following example uses inline Tcl code (command and variable( as well as
 Tcl control lines :
 
 ```
- [!DOCTYPE html]
- [html]\<body>
-   \<h1>Tcl Plattform:[/h1]
+ \<!DOCTYPE html>
+ \<html>\<body>
+   \<h1>Tcl Plattform:\</h1>
    \<table class="t_table">
-     [thead]
-       [tr]\<th>Name\</th>\<th>Data\</th>[/tr]
-     [/thead]
-     [tbody]
+     \<thead>
+       \<tr>\<th>Name\</th>\<th>Data\</th>\</tr>
+     \</thead>
+     \<tbody>
  %foreach {Name Value} [array get tcl_platform] {
-       [tr]\<td>$Name\</td>[td]$Value\</td>[/tr]
+       \<tr>\<td>$Name\</td>\<td>$Value\</td>\</tr>
  %}
-     [/tbody]
-   [/table]
- [/body]\</html>
+     \</tbody>
+   \</table>
+ \</body>\</html>
 ```
 
 ## Template commands

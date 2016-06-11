@@ -264,9 +264,9 @@ also possible to create a single one that handles all the different requests.
        "help" {
           set Data "\<h1>THC HTTP Debug Server\</h1>\n\
                     help: this help information\<br>\n\
-                    eval [TclCommand]: Evaluate a Tcl command and returns the result\<br>\n\
-                    file/show [File]: Get file content\<br>\n\
-                    download [File]: Get file content (force download in a browser)"
+                    eval \<TclCommand>: Evaluate a Tcl command and returns the result\<br>\n\
+                    file/show \<File>: Get file content\<br>\n\
+                    download \<File>: Get file content (force download in a browser)"
           return [dict create Body $Data Content-Type .html]
        }
        "eval" {
