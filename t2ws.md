@@ -262,11 +262,11 @@ also possible to create a single one that handles all the different requests.
     switch -exact -- $Target {
        "" -
        "help" {
-          set Data "\<h1>THC HTTP Debug Server\</h1>\n\
-                    help: this help information\<br>\n\
-                    eval \<TclCommand>: Evaluate a Tcl command and returns the result\<br>\n\
-                    file/show \<File>: Get file content\<br>\n\
-                    download \<File>: Get file content (force download in a browser)"
+          set Data "<h1>THC HTTP Debug Server</h1>\n\
+                    help: this help information<br>\n\
+                    eval <TclCommand>: Evaluate a Tcl command and returns the result<br>\n\
+                    file/show <File>: Get file content<br>\n\
+                    download <File>: Get file content (force download in a browser)"
           return [dict create Body $Data Content-Type .html]
        }
        "eval" {
@@ -639,14 +639,19 @@ Body.
 
 ```
  package require md5
+
  proc Plugin_DateServerMd5 {} {
     upvar Response Response
+
     set Date [clock format [clock seconds] -format "%a, %d %b %Y %T %Z"]
     t2ws::AddResponse [dict create Header [dict create Server "T<sup>2</sup>WS" Date $Date]]
+
     if {[dict exists $Response ErrorStatus]} return
+
     set ETag [md5::md5 -hex [dict get $Response Body]]
     t2ws::AddResponse [dict create Header [dict create ETag "\"$ETag\""]]
  }
+
  t2ws::DefinePlugin Plugin_DateServerMd5
 ```
 
