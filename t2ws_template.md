@@ -12,15 +12,15 @@ command :
 ```
 
 Once loaded the responder command can add the following response dictionary
-element to trigger the T<sup>2</sup>WS server to post-process the response data by
+field to trigger the T<sup>2</sup>WS server to post-process the response data by
 running the template engine.
 
 ||Description
 |--:|---
-|IsTemplate|If the value of this element is true (e.g. 1) the T<sup>2</sup>WS web server will run the template engine to post-process the HTTP response body before sending it to the HTTP client.
+|IsTemplate|If the value of this field is true (e.g. 1) the T<sup>2</sup>WS web server will run the template engine to post-process the HTTP response body before sending it to the HTTP client.
 
 Here is an example of a responder command that make usage of this response
-element. It basically returns to the T<sup>2</sup>WS web server a file name and the
+field. It basically returns to the T<sup>2</sup>WS web server a file name and the
 instruction to run the template engine. Since the T<sup>2</sup>WS server may not know
 the specific file endings used by the template files it can be necessary to
 specify explicitly the content type (as in the example), or to declare the
@@ -33,16 +33,6 @@ Mime type of the template file endings (see [t2ws::DefineMimeType]).
  }
 ```
 
-Another way to use the template engine is by calling it directly from the
-response command using [t2ws::ProcessTemplate] or [t2ws::ProcessTemplateFile] :
-
-```
- proc Responder_GetFile {Request} {
-    set File [dict get $Request URITail]
-    return [dict create Body [t2ws::ProcessTemplateFile $File] Content-Type .html]}
- }
-```
-
 #### Template file syntax
 
 The template files or the unprocessed raw data have to contain pre-written
@@ -50,17 +40,26 @@ markup (e.g. HTML) together with Tcl code that is evaluated and replaced by
 the template engine. This Tcl code can inserted in 2 manners into the
 template files/raw data :
 
-||Description
-|--:|---
-|Inline Tcl code|Backslash, command and variable substitution is performed on each line.
-|Tcl control line|These lines are marked with the character '%' on the line start. They are usually used to add control constructs like conditions, loops, etc.
+* Inline Tcl code: Backslash, command and variable substitution is performed on each line.
+* Tcl control line: These lines are marked with the character '%' on the line start. They are usually used to add control constructs like conditions, loops, etc.
 
-The following example uses inline Tcl code (command and variable( as well as
-Tcl control lines :
+The template is evaluated inside a procedure that is part of the 't2ws'
+namespace and that refers the 'Request' and 'Response' dictionary variables.
+The response dictionary can be directly modified via the 'dict' command, or
+via the commands [t2ws::SetResponse], [t2ws::AddResponse] and
+[t2ws::UnsetResponse].
+
+The following example contains inline Tcl code (command and variable) as well as
+Tcl control lines and it reads some fields of the 'Request' dictionary :
 
 ```
  <!DOCTYPE html>
  <html><body>
+   <h1>Web client:</h1>
+ %catch {
+     <p>Host: [dict get $Request Header host]</p>
+     <p>User-Agent: [dict get $Request Header user-agent]</p>
+ %}
    <h1>Tcl Plattform:</h1>
    <table class="t_table">
      <thead>
@@ -77,7 +76,52 @@ Tcl control lines :
 
 ## Template commands
 
-The following template commands are provided by this plugin.
+This plugin provides additional template commands that allow evaluating
+templates in a more explicit manner. [t2ws::GetTemplateScript] translates a
+template into a script that can then be evaluated in a custom procedure. And
+[t2ws::ProcessTemplate] and [t2ws::ProcessTemplateFile] evaluate respectively
+template raw data and template files. Note that templates evaluated by these
+commands cannot access the 'Request' and 'Response' dictionary variables!
+
+***
+### Proc: t2ws::GetTemplateScript
+
+This command translates a template into a script that will generate the
+processed template file if it is executed.
+
+#### Parameters
+
+|Parameters|Description
+|--:|---
+|[Template]|Template data (e.g. HTML)
+|[EvalVar]|Temporary variable to use during the template processing
+
+#### Returns
+
+Template script
+
+#### Examples
+
+```
+ proc Responder_GetFile {Request} {
+    # Read the file content
+    set File [dict get $Request URITail]
+    set f [open $File]
+    set TemplateData [read $f]
+    close $f
+
+    # Evaluate the template
+    set Script [GetTemplateScript $Template TemplateEvalData]
+    eval $Script
+
+    # Return the evaluated data
+    return [dict create Body $TemplateEvalData Content-Type .html]
+ }
+```
+
+#### See also
+
+[t2ws::ProcessTemplateFile]
 
 ***
 ### Proc: t2ws::ProcessTemplate
@@ -100,10 +144,17 @@ Evaluated template/generated data
 
 ```
  proc Responder_GetFile {Request} {
+    # Read the file content
+    set File [dict get $Request URITail]
     set f [open $File]
     set TemplateData [read $f]
     close $f
-    return [dict create Body [ProcessTemplate $TemplateData]]
+
+    # Evaluate the template
+    set TemplateEvalData [ProcessTemplate $TemplateData]
+
+    # Return the evaluated data
+    return [dict create Body $TemplateEvalData Content-Type .html]
  }
 ```
 
@@ -145,6 +196,10 @@ Evaluated template/generated data
 
 [t2ws::ProcessTemplate]
 
+[t2ws::AddResponse]: t2ws#proc-t2wsaddresponse
 [t2ws::DefineMimeType]: t2ws#proc-t2wsdefinemimetype
+[t2ws::GetTemplateScript]: #proc-t2wsgettemplatescript
 [t2ws::ProcessTemplate]: #proc-t2wsprocesstemplate
 [t2ws::ProcessTemplateFile]: #proc-t2wsprocesstemplatefile
+[t2ws::SetResponse]: t2ws#proc-t2wssetresponse
+[t2ws::UnsetResponse]: t2ws#proc-t2wsunsetresponse

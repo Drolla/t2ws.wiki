@@ -623,8 +623,13 @@ need of a specific application.
 The T<sup>2</sup>WS server functionality can be extended via plugins. A plugin provides
 a command that is registered with [t2ws::DefinePlugin]. Once registered this
 plugin command is called by the T<sup>2</sup>WS server after each execution of the
-responder command. The plugin command can then modify or complete the
-current response.
+responder command.
+
+The HTTP request dictionary is provided as argument to the plugins. Reading
+and manipulating the HTTP response dictionary happens by accessing the
+response variable of the enclosing procedure via 'upvar'. Optionally a plugin
+command can also modify or complete the current response via the commands
+[t2ws::AddResponse] and [t2ws::UnsetResponse].
 
 It may be necessary to adapt the plugin command behavior in case the HTTP
 server encountered an error. Such errors are indicated by a defined
@@ -633,23 +638,25 @@ are files that are not existing, connection problems, or an error raised by
 an responder command.
 
 The following example registers a plugin command that adds the header
-attributes 'Server' and 'Date' to the existing response. If no error
-happened also the 'ETag' attribute is added in form of a MD5 checksum of the
-Body.
+fields 'Server' and 'Date' to the existing response
+(using [t2ws::AddResponse]). If no error happened also the 'ETag' attribute
+is added in form of a MD5 checksum of the Body (by directly writing the
+referred response dictionary variable).
 
 ```
  package require md5
 
- proc Plugin_DateServerMd5 {} {
-    upvar Response Response
+ proc Plugin_DateServerMd5 {Request} {
+    upvar Response Response; # Refer the response dictionary variable
 
+    #
     set Date [clock format [clock seconds] -format "%a, %d %b %Y %T %Z"]
     t2ws::AddResponse [dict create Header [dict create Server "T<sup>2</sup>WS" Date $Date]]
 
     if {[dict exists $Response ErrorStatus]} return
 
     set ETag [md5::md5 -hex [dict get $Response Body]]
-    t2ws::AddResponse [dict create Header [dict create ETag "\"$ETag\""]]
+    dict set Response Header ETag "\"$ETag\""
  }
 
  t2ws::DefinePlugin Plugin_DateServerMd5

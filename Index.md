@@ -29,6 +29,7 @@
 
   * [GetMimeType](t2ws#proc-t2wsgetmimetype), t2ws
   * [GetStatusCode](t2ws#proc-t2wsgetstatuscode), t2ws
+  * [GetTemplateScript](t2ws_template#proc-t2wsgettemplatescript), t2ws
 
 #### P
 
