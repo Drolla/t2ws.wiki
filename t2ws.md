@@ -2,21 +2,21 @@
 
 ## Introduction
 
-T<sup>2</sup>WS is a small HTTP server that is easily deployable and embeddable in a
-Tcl application. To add a T<sup>2</sup>WS web server to a Tcl application, load the T<sup>2</sup>WS
+T<sup>2</sup>WS is a HTTP server that is easily deployable and embeddable in a Tcl
+application. To add a T<sup>2</sup>WS web server to a Tcl application, load the T<sup>2</sup>WS
 package and start the HTTP server for the desired port (e.g. 8085) :
 
 ```
  package require t2ws
- t2ws::Start 8085 ::MyResponder
+ t2ws::Start 8085 -responder ::MyResponder
 ```
 
-The [t2ws::Start] command requires as argument an application specific
-responder command that provides for each HTTP request the adequate response.
-The HTTP request data are provided to the responder command in form of a
-dictionary, and the T<sup>2</sup>WS web server expects to get back from the responder
-command the response also in form of a dictionary.  The following lines
-implements a responder command example that allows either executing Tcl
+The [t2ws::Start] command accepts as '-responder' argument an application
+specific responder command that provides for each HTTP request the adequate
+response. The HTTP request data are provided to the responder command in form
+of a dictionary, and the T<sup>2</sup>WS web server expects to get back from the
+responder command the response also in form of a dictionary.  The following
+lines implements a responder command example that allows either executing Tcl
 commands or that lets the T<sup>2</sup>WS server returning file contents.
 
 ```
@@ -69,23 +69,48 @@ for a specific request method and URI. Additional responder commands
 for other request methods and/or URIs can be specified later with
 [t2ws::DefineRoute].
 
+By default, a non-secure network socket is opened to support conventional
+HTTP connections. If certification and key files are provided
+respectively via the '-certfile' and '-keyfile' arguments and if the TLS
+package has been previously loaded, a secure network connections is
+opened to support secured HTTPS connections. If the TLS package hasn't
+been previously loaded an error is generated. See also [Secure connections].
+
 #### Parameters
 
 |Parameters|Description
 |--:|---
 |\<Port>|HTTP port
-|[Responder]|Responder command, optional
-|[Method]|HTTP request method glob matching pattern, default="*"
-|[URI]|HTTP request URI glob matching pattern, default="*"
+|[-responder \<Responder>]|Responder command, optional
+|[-method \<Method>]|HTTP request method glob matching pattern. Ignored if option '-responder' isn't defined. Set to "*" if not defined
+|[-uri \<URI>]|HTTP request URI glob matching pattern. Ignored if option '-responder' isn't defined. Set to "*" if not defined
+
+#### Additional parameters for secured connections only (TLS/HTTPS)
+
+|Additional parameters for secured connections only (TLS/HTTPS)|Description
+|--:|---
+|-certfile \<CertFile>|SSL certification file
+|-keyfile \<KeyFile>|SSL keyfile. Required if option '-certfile' is defined, ignored if it is not defined.
+|[\<args>]|Additional arguments that are passed to 'tls::socket'.
 
 #### Returns
 
-HTTP port (used as T<sup>2</sup>WS server identifier)
+HTTP/HTTPS port (used as T<sup>2</sup>WS server identifier)
 
 #### Examples
 
 ```
- set MyServ [t2ws::Start $Port ::Responder_GetGeneral GET]
+ # Non-secure connection
+ set MyServ [t2ws::Start $Port -responder ::Responder_GetGeneral -method GET]
+```
+
+```
+ # Secure connection: A password handler is declared with the
+ # additional argument '-password'
+ package require tls
+ set MyServS [t2ws::Start $PortS -responder ::Responder_GetGeneral -method GET \
+    -certfile cert.pem -keyfile key.pem -password ::PwService]
+ proc PwService {args} {return "MyPassword123"}
 ```
 
 #### See also
@@ -132,8 +157,8 @@ method (GET, POST, ...) and for specific request URIs.
 |--:|---
 |\<Port>|HTTP port
 |\<Responder>|Responder command
-|[Method]|HTTP request method glob matching pattern, default="*"
-|[URI]|HTTP request URI glob matching pattern, default="*"
+|[-method \<Method>]|HTTP request method glob matching pattern. Ignored if option -responder isn't defined. Set to "*" if not defined
+|[-uri \<URI>]|HTTP request URI glob matching pattern. Ignored if option -responder isn't defined. Set to "*" if not defined
 
 #### Returns
 
@@ -142,7 +167,7 @@ method (GET, POST, ...) and for specific request URIs.
 #### Examples
 
 ```
- t2ws::DefineRoute $MyServ ::Responder_GetApi GET api/*
+ t2ws::DefineRoute $MyServ ::Responder_GetApi -method GET -uri /api/*
 ```
 
 #### See also
@@ -170,10 +195,10 @@ command definition order is therefore irrelevant.
 The following line contain some responder command definition examples :
 
 ```
- set MyServ [t2ws::Start $Port ::Responder_General * *]
- t2ws::DefineRoute $MyServ ::Responder_GetApi GET /api/*
- t2ws::DefineRoute $MyServ ::Responder_GetApiPriv GET /api/privat/*
- t2ws::DefineRoute $MyServ ::Responder_GetFile GET /file/*
+ set MyServ [t2ws::Start $Port ::Responder_General -method * -uri *]
+ t2ws::DefineRoute $MyServ ::Responder_GetApi -method GET -uri /api/*
+ t2ws::DefineRoute $MyServ ::Responder_GetApiPriv -method GET -uri /api/privat/*
+ t2ws::DefineRoute $MyServ ::Responder_GetFile -method GET -uri /file/*
 ```
 
 ### Request data dictionary
@@ -683,10 +708,43 @@ Registers a plugin command. Multiple plugin commands can be registered.
  t2ws::DefinePlugin ::MyT2wsPlugin
 ```
 
+## Secure connections
+
+If the TLS package is loaded secure network sockets can be opened by providing
+to the [t2ws::Start] command a certification file and a key file.
+
+Key and certification files can be generated with OpenSSL. The following
+lines contain a simple example of a key and certification file generation.
+The second line that generates the certificate will ask to enter additional
+parameters via the command line interface :
+
+```
+ # Private RSA key pair generation:
+ openssl genrsa -out key.pem 1024
+
+ # Certificate generation
+ openssl req -new -x509 -key key.pem -out cert.pem -days 365
+```
+
+An extensive documentation about key and certification generation can be
+found online on the OpenSSL website [https://www.openssl.org/] and on many
+other websites.
+
+Secured websites are not accessible via the traditional HTTP protocol, but
+via the HTTPS protocol, which has to be indicated in the URL provided to
+the web browsers (e.g. https://localhost:8085).
+
+Note that most web browser will indicate a security problem if the used
+certificate is either not signed at all, or signed by its own and not by
+an official certificate authority. The browsers will ask in these situations
+to acknowledge a security exception.
+
 [Main API commands]: #main-api-commands
 [Plugin/Extension API]: #plugin/extension-api
 [Response manipulation]: #response-manipulation
+[Secure connections]: #secure-connections
 [The responder command]: #the-responder-command
+[https://www.openssl.org/]: https://www.openssl.org/
 [t2ws::AddResponse]: #proc-t2wsaddresponse
 [t2ws::Configure]: #proc-t2wsconfigure
 [t2ws::DefineMimeType]: #proc-t2wsdefinemimetype
