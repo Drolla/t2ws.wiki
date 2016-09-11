@@ -242,6 +242,7 @@ also responder commands can make use of them.
 ||Description
 |--:|---
 |ErrorStatus|If defined an error has been encountered and this field provides the error status. The 'normal' fields Status and Body are ignored by the T<sup>2</sup>WS server.
+|ErrorHeader|Provides optionally HTTP header attributes for the case ErrorStatus is defined.
 |ErrorBody|Provides optionally the HTTP body for the case ErrorStatus is defined.
 
 #### Examples of responder commands
@@ -646,15 +647,15 @@ need of a specific application.
 ## Plugin/Extension API
 
 The T<sup>2</sup>WS server functionality can be extended via plugins. A plugin provides
-a command that is registered with [t2ws::DefinePlugin]. Once registered this
-plugin command is called by the T<sup>2</sup>WS server after each execution of the
-responder command.
+commands to pre- or post-process the HTTP request and response dictionaries
+respectively before or after they are handled by the responder command. These
+pre- and post-processing commands are registered by the plugins with
+[t2ws::DefinePlugin].
 
-The HTTP request dictionary is provided as argument to the plugins. Reading
-and manipulating the HTTP response dictionary happens by accessing the
-response variable of the enclosing procedure via 'upvar'. Optionally a plugin
-command can also modify or complete the current response via the commands
-[t2ws::AddResponse] and [t2ws::UnsetResponse].
+The HTTP request and response dictionaries have to be accessed from the
+enclosing procedure via 'upvar'. Optionally a plugin command can also modify
+or complete the current response via the commands [t2ws::AddResponse] and
+[t2ws::UnsetResponse].
 
 It may be necessary to adapt the plugin command behavior in case the HTTP
 server encountered an error. Such errors are indicated by a defined
@@ -662,40 +663,45 @@ ErrorStatus field of the response dictionary. Possible reasons for errors
 are files that are not existing, connection problems, or an error raised by
 an responder command.
 
-The following example registers a plugin command that adds the header
-fields 'Server' and 'Date' to the existing response
-(using [t2ws::AddResponse]). If no error happened also the 'ETag' attribute
-is added in form of a MD5 checksum of the Body (by directly writing the
-referred response dictionary variable).
+The following example registers a post-processing plugin command that adds
+the header fields 'Server' and 'Date' to the existing response (using
+[t2ws::AddResponse]). If no error happened also the 'ETag' attribute is added
+in form of a MD5 checksum of the Body (by directly writing the referred
+response dictionary variable).
 
 ```
  package require md5
 
- proc Plugin_DateServerMd5 {Request} {
-    upvar Response Response; # Refer the response dictionary variable
+ proc Plugin_DateServerMd5 {} {
+    # Refer the response dictionary variable
+    upvar Response Response
 
-    #
+    # Add always the date attribute to the header
     set Date [clock format [clock seconds] -format "%a, %d %b %Y %T %Z"]
     t2ws::AddResponse [dict create Header [dict create Server "T<sup>2</sup>WS" Date $Date]]
 
+    # If there was previously an error (by the responder command) do not more
     if {[dict exists $Response ErrorStatus]} return
 
+    # Add the ETag attribute to the header (kind of checksum of the body)
     set ETag [md5::md5 -hex [dict get $Response Body]]
     dict set Response Header ETag "\"$ETag\""
  }
 
- t2ws::DefinePlugin Plugin_DateServerMd5
+ t2ws::DefinePlugin Post Plugin_DateServerMd5
 ```
 
 ***
 ### Proc: t2ws::DefinePlugin
 
-Registers a plugin command. Multiple plugin commands can be registered.
+Registers a plugin command either as a pre- or post-processing command.
+Multiple plugin commands can be registered.
 
 #### Parameters
 
 |Parameters|Description
 |--:|---
+|\<PreOrPost>|Needs to be either 'Pre' or 'Post'. Defines if the plugin command is a pre-processing or a post-processing command.
 |\<Command>|Plugin command
 
 #### Returns
@@ -705,7 +711,7 @@ Registers a plugin command. Multiple plugin commands can be registered.
 #### Examples
 
 ```
- t2ws::DefinePlugin ::MyT2wsPlugin
+ t2ws::DefinePlugin Pre ::MyT2wsPlugin
 ```
 
 ## Secure connections

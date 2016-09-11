@@ -8,7 +8,7 @@ template files or raw response data to generate the desired output file
 command :
 
 ```
- package require t2ws_template
+ package require t2ws::template
 ```
 
 Once loaded the responder command can add the following response dictionary
@@ -77,14 +77,14 @@ Tcl control lines and it reads some fields of the 'Request' dictionary :
 ## Template commands
 
 This plugin provides additional template commands that allow evaluating
-templates in a more explicit manner. [t2ws::GetTemplateScript] translates a
+templates in a more explicit manner. [t2ws::template::GetTemplateScript] translates a
 template into a script that can then be evaluated in a custom procedure. And
-[t2ws::ProcessTemplate] and [t2ws::ProcessTemplateFile] evaluate respectively
+[t2ws::template::ProcessTemplate] and [t2ws::template::ProcessTemplateFile] evaluate respectively
 template raw data and template files. Note that templates evaluated by these
 commands cannot access the 'Request' and 'Response' dictionary variables!
 
 ***
-### Proc: t2ws::GetTemplateScript
+### Proc: t2ws::template::GetTemplateScript
 
 This command translates a template into a script that will generate the
 processed template file if it is executed.
@@ -121,10 +121,10 @@ Template script
 
 #### See also
 
-[t2ws::ProcessTemplateFile]
+[t2ws::template::ProcessTemplateFile]
 
 ***
-### Proc: t2ws::ProcessTemplate
+### Proc: t2ws::template::ProcessTemplate
 
 This command processes a template provided in form of text and returns
 the generated data.
@@ -160,10 +160,10 @@ Evaluated template/generated data
 
 #### See also
 
-[t2ws::ProcessTemplateFile]
+[t2ws::template::ProcessTemplateFile]
 
 ***
-### Proc: t2ws::ProcessTemplateFile
+### Proc: t2ws::template::ProcessTemplateFile
 
 This command processes a template provided in form of a file and
 returns the generated data.
@@ -185,7 +185,7 @@ Evaluated template/generated data
     set File [dict get $Request URITail]
     switch [file extension $File] {
        .htmt {
-          return [dict create Body [t2ws::ProcessTemplateFile $File] Content-Type .html]}
+          return [dict create Body [t2ws::template::ProcessTemplateFile $File] Content-Type .html]}
        default {
           return [dict create File $File]}
     }
@@ -194,12 +194,12 @@ Evaluated template/generated data
 
 #### See also
 
-[t2ws::ProcessTemplate]
+[t2ws::template::ProcessTemplate]
 
 [t2ws::AddResponse]: t2ws#proc-t2wsaddresponse
 [t2ws::DefineMimeType]: t2ws#proc-t2wsdefinemimetype
-[t2ws::GetTemplateScript]: #proc-t2wsgettemplatescript
-[t2ws::ProcessTemplate]: #proc-t2wsprocesstemplate
-[t2ws::ProcessTemplateFile]: #proc-t2wsprocesstemplatefile
 [t2ws::SetResponse]: t2ws#proc-t2wssetresponse
 [t2ws::UnsetResponse]: t2ws#proc-t2wsunsetresponse
+[t2ws::template::GetTemplateScript]: #proc-t2wstemplategettemplatescript
+[t2ws::template::ProcessTemplate]: #proc-t2wstemplateprocesstemplate
+[t2ws::template::ProcessTemplateFile]: #proc-t2wstemplateprocesstemplatefile

@@ -4,6 +4,7 @@
 
   * [T2WS - Introduction](Introduction#t2ws---introduction)
   * [T2WS - Tiny Tcl Web Server](t2ws#t2ws---tiny-tcl-web-server)
+  * [T2WS BAuth - Basic Authentication support for T2WS](t2ws_bauth#t2ws-bauth---basic-authentication-support-for-t2ws)
   * [T2WS Template - Template engine for T2WS](t2ws_template#t2ws-template---template-engine-for-t2ws)
   * [T<sup>2</sup>WS - Introduction](t2ws-introduction#t\<sup>2\</sup>ws---introduction)
 
@@ -30,11 +31,14 @@
   * [GetMimeType](t2ws#proc-t2wsgetmimetype), t2ws
   * [GetStatusCode](t2ws#proc-t2wsgetstatuscode), t2ws
   * [GetTemplateScript](t2ws_template#proc-t2wsgettemplatescript), t2ws
+  * [GetTemplateScript](t2ws_template#proc-t2wstemplategettemplatescript), t2ws::template
 
 #### P
 
   * [ProcessTemplate](t2ws_template#proc-t2wsprocesstemplate), t2ws
+  * [ProcessTemplate](t2ws_template#proc-t2wstemplateprocesstemplate), t2ws::template
   * [ProcessTemplateFile](t2ws_template#proc-t2wsprocesstemplatefile), t2ws
+  * [ProcessTemplateFile](t2ws_template#proc-t2wstemplateprocesstemplatefile), t2ws::template
 
 #### S
 
