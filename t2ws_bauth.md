@@ -73,7 +73,7 @@ The following options are supported :
 
 ||Description
 |--:|---
-|-realm=|HTTP attribute used for the HTTP basic authentication request. This is a simple string that defines the scope of the protection space. Default: 'T<sup>2</sup>WS Web Server'
+|-realm|HTTP attribute used for the HTTP basic authentication request. This is a simple string that defines the scope of the protection space. Default: 'T<sup>2</sup>WS Web Server'
 
 #### Parameters
 
