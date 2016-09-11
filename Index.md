@@ -18,6 +18,7 @@
 #### C
 
   * [Configure](t2ws#proc-t2wsconfigure), t2ws
+  * [Configure](t2ws_bauth#proc-t2wsbauthconfigure), t2ws::bauth
 
 #### D
 

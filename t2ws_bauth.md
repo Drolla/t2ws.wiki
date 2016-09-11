@@ -26,6 +26,8 @@ credentials the plugin adds to the request dictionary the element 'User'
 that contains the recognized user name and that can be read by the responder
 commands.
 
+## Security considerations
+
 The basic HTTP authentication doesn't provide any encryption. Using HTTP
 the login credentials can easily be decoded. A secure connection can only
 be guaranteed if basic authentication is used in combination with a secure
@@ -52,4 +54,44 @@ together with an authentication request ('WWW-Authenticate') :
 All usual browsers will then open a new window and request that a user name
 and password are provided. Once the information is provided the browser will
 use the 'Authorization' header attribute until the current session is closed.
+
+## Configuration and customization
+
+***
+### Proc: t2ws::bauth::Configure
+
+Set and get T<sup>2</sup>WS Basic Authentication plugin configuration options.
+This command can be called in 3 different ways :
+
+||Description
+|--:|---
+|t2ws::bauth::Configure|Returns the currently defined T<sup>2</sup>WS configuration
+|t2ws::bauth::Configure \<Option>|Returns the value of the provided option
+|t2ws::bauth::Configure \<Option/Value pairs>|Define options with new values
+
+The following options are supported :
+
+||Description
+|--:|---
+|-realm=|HTTP attribute used for the HTTP basic authentication request. This is a simple string that defines the scope of the protection space. Default: 'T<sup>2</sup>WS Web Server'
+
+#### Parameters
+
+|Parameters|Description
+|--:|---
+|[Option1]|Configuration option 1
+|[Value1]|Configuration value 1
+|...|Additional option/value pairs can follow
+
+#### Returns
+
+Configuration options (if the command is called in way 1 or 2)
+
+#### Examples
+
+```
+ t2ws::bauth::Configure
+ -> -realm {T<sup>2</sup>WS Web Server}
+ t2ws::bauth::Configure -realm "My home control"
+```
 
