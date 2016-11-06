@@ -70,8 +70,7 @@ for other request methods and/or URIs can be specified later with
 [t2ws::DefineRoute].
 
 By default, a non-secure network socket is opened to support conventional
-HTTP connections. If certification and key files are provided
-respectively via the '-certfile' and '-keyfile' arguments and if the TLS
+HTTP connections. If the -tls option has been defined and if the TLS
 package has been previously loaded, a secure network connections is
 opened to support secured HTTPS connections. If the TLS package hasn't
 been previously loaded an error is generated. See also [Secure connections].
@@ -84,14 +83,7 @@ been previously loaded an error is generated. See also [Secure connections].
 |[-responder \<Responder>]|Responder command, optional
 |[-method \<Method>]|HTTP request method glob matching pattern. Ignored if option '-responder' isn't defined. Set to "*" if not defined
 |[-uri \<URI>]|HTTP request URI glob matching pattern. Ignored if option '-responder' isn't defined. Set to "*" if not defined
-
-#### Additional parameters for secured connections only (TLS/HTTPS)
-
-|Additional parameters for secured connections only (TLS/HTTPS)|Description
-|--:|---
-|-certfile \<CertFile>|SSL certification file
-|-keyfile \<KeyFile>|SSL keyfile. Required if option '-certfile' is defined, ignored if it is not defined.
-|[\<args>]|Additional arguments that are passed to 'tls::socket'.
+|[-tls \<TlsSocketArguments>]|Argument list provided to the tls::socket command to open a secured connection. At a minimum the TLS arguments -certfile and -keyfile have to be defined. Additional TLS arguments can be added.
 
 #### Returns
 
@@ -105,11 +97,11 @@ HTTP/HTTPS port (used as T<sup>2</sup>WS server identifier)
 ```
 
 ```
- # Secure connection: A password handler is declared with the
- # additional argument '-password'
+ # Secure connection: Define -certfile and -keyfile. A password handler
+ # is declared with the additional argument '-password'
  package require tls
  set MyServS [t2ws::Start $PortS -responder ::Responder_GetGeneral -method GET \
-    -certfile cert.pem -keyfile key.pem -password ::PwService]
+    -tls {-certfile cert.pem -keyfile key.pem -password ::PwService}]
  proc PwService {args} {return "MyPassword123"}
 ```
 
@@ -401,7 +393,7 @@ dictionary fields are replaced by the new fields.
 #### Examples
 
 ```
- t2ws::AddResponse [dict create Header [dict create Set-Cookie "$Cookie; expires=[clock format $Expires];"]]
+ t2ws::AddResponse [dict create Header [dict create Set-Cookie "$Cookie; expires=[t2ws::FormatTime $Expires];"]]
 ```
 
 #### See also
@@ -456,6 +448,7 @@ The following options are supported :
 |--:|---
 |-protocol|Forced response protocol. Has to be 'HTTP/1.0' or 'HTTP/1.1'
 |-default_Content-Type|Default content type if it is not explicitly specified by the responder command or if it cannot be derived from the file extension
+|-zip_threshold|Zip compression threshold. If the size of the body is larger than this defined threshold a zip compression is performed if zip capabilities are available. If set to 0 no compression is performed. If set to 1 compression is always performed. Default is 100.
 |-log_level|Log level, 0: no log, 1 (default): T<sup>2</sup>WS server start/stop logged, 2: transaction starts are logged, 3: full HTTP transfer is logged.
 
 #### Parameters
@@ -644,18 +637,136 @@ need of a specific application.
 
 [t2ws::Configure]
 
-## Plugin/Extension API
+## Miscellaneous commands
 
-The T<sup>2</sup>WS server functionality can be extended via plugins. A plugin provides
-commands to pre- or post-process the HTTP request and response dictionaries
-respectively before or after they are handled by the responder command. These
-pre- and post-processing commands are registered by the plugins with
-[t2ws::DefinePlugin].
+The following set of commands can be used by the responder commands and
+plugins.
 
-The HTTP request and response dictionaries have to be accessed from the
-enclosing procedure via 'upvar'. Optionally a plugin command can also modify
-or complete the current response via the commands [t2ws::AddResponse] and
-[t2ws::UnsetResponse].
+***
+### Proc: t2ws::FormatTime
+
+Formats a date/time value in the HTTP standard format (RFC 822).
+
+#### Parameters
+
+|Parameters|Description
+|--:|---
+|\<TimeValue>|Time represented as an integer number of seconds (since Jan 01, 1970). This is the standard time representation used by Tcl.
+
+#### Returns
+
+HTTP time/date formated string
+
+#### Examples
+
+```
+ set Date [t2ws::FormatTime [clock seconds]]
+ t2ws::AddResponse [dict create Header [dict create Server "T<sup>2</sup>WS" Date $Date]]
+```
+
+## Using plugins
+
+The T<sup>2</sup>WS HTTP server functionality can be extended via plugins that are usually
+provided in form of packages. An application has to load a plugin first (via
+'package require') and has to enable it then (via [t2ws::EnablePlugin]). Plugins
+have to be enabled individually for each port opened by T<sup>2</sup>WS servers.
+
+```
+ package require t2ws
+ t2ws::Start $Port -responder ::My_Responder
+ package require t2ws::bauth
+ t2ws::EnablePlugin $Port t2ws::bauth
+```
+
+The commands [t2ws::EnablePlugin] and [t2ws::DisablePlugin] together with
+their options '-method' and '-uri' allow enabling and disabling plugins for
+specific URI sub-paths and for specific HTTP request methods. If a HTTP
+request URI matches multiple plugin enable and disable definitions, the more
+specific (=longer) definition will be applied. The order of the definitions
+is not relevant. In the  following example a plugin is disabled if the URI
+sub-path is '/log/*' but not /log/privat/*. In all other cases the plugin is
+enabled.
+
+```
+ t2ws::EnablePlugin $Port t2ws::bauth
+ t2ws::DisablePlugin $Port t2ws::bauth -method GET -uri /log/*
+ t2ws::EnablePlugin $Port t2ws::bauth -method GET -uri /log/privat/*
+```
+
+***
+### Proc: t2ws::EnablePlugin
+
+Enables a plugin. Enables a plugin for a specific port, and if
+specified for a specific request method, and URI.
+
+#### Parameters
+
+|Parameters|Description
+|--:|---
+|\<Port>|HTTP port
+|\<Plugin>|Plugin name
+|[-method \<Method>]|HTTP request method glob matching pattern. Default: "*"
+|[-uri \<URI>]|HTTP request URI glob matching pattern. Default: "*"
+
+#### Returns
+
+\-
+
+#### Examples
+
+```
+ t2ws::EnablePlugin $Port t2ws::bauth
+ t2ws::EnablePlugin $Port t2ws::bauth -method GET -uri /privat/*
+```
+
+#### See also
+
+[t2ws::DisablePlugin]
+
+***
+### Proc: t2ws::DisablePlugin
+
+Disables a plugin. Disables a plugin for a specific port, and if
+specified for a specific request method, and URI.
+
+#### Parameters
+
+|Parameters|Description
+|--:|---
+|\<Port>|HTTP port
+|\<Plugin>|Plugin name
+|[-method \<Method>]|HTTP request method glob matching pattern. Default: "*"
+|[-uri \<URI>]|HTTP request URI glob matching pattern. Default: "*"
+
+#### Returns
+
+\-
+
+#### Examples
+
+```
+ t2ws::DisablePlugin $Port t2ws::bauth -method GET -uri /public/*
+```
+
+#### See also
+
+[t2ws::EnablePlugin]
+
+## Plugin API - Writing plugins
+
+A plugin provides procedures to process the HTTP request and response
+dictionaries before and/or after they are handled by the responder command.
+These procedures, called pre- and post-processing commands or simply plugin
+commands, are registered by the plugins with [t2ws::DefinePlugin]. A plugin
+can register a single command or multiple commands. It is usually provided
+in form of a package, but this is not a strict condition; the plugin
+commands and their registration can also be performed in a Tcl source file
+that is part of an application.
+
+The plugin commands access the HTTP request and response dictionaries by
+referring them from the calling procedure via 'upvar'. Optionally a plugin
+command can also modify or complete the current response via the commands
+[t2ws::AddResponse] and [t2ws::UnsetResponse].
 
 It may be necessary to adapt the plugin command behavior in case the HTTP
 server encountered an error. Such errors are indicated by a defined
@@ -677,7 +788,7 @@ response dictionary variable).
     upvar Response Response
 
     # Add always the date attribute to the header
-    set Date [clock format [clock seconds] -format "%a, %d %b %Y %T %Z"]
+    set Date [t2ws::FormatTime [clock seconds]]
     t2ws::AddResponse [dict create Header [dict create Server "T<sup>2</sup>WS" Date $Date]]
 
     # If there was previously an error (by the responder command) do not more
@@ -688,7 +799,7 @@ response dictionary variable).
     dict set Response Header ETag "\"$ETag\""
  }
 
- t2ws::DefinePlugin Post Plugin_DateServerMd5
+ t2ws::DefinePlugin date_server Post Plugin_DateServerMd5
 ```
 
 ***
@@ -701,6 +812,7 @@ Multiple plugin commands can be registered.
 
 |Parameters|Description
 |--:|---
+|\<Plugin>|Plugin name
 |\<PreOrPost>|Needs to be either 'Pre' or 'Post'. Defines if the plugin command is a pre-processing or a post-processing command.
 |\<Command>|Plugin command
 
@@ -717,7 +829,8 @@ Multiple plugin commands can be registered.
 ## Secure connections
 
 If the TLS package is loaded secure network sockets can be opened by providing
-to the [t2ws::Start] command a certification file and a key file.
+to the [t2ws::Start] command the -tls option that defines a certification
+file and a key file.
 
 Key and certification files can be generated with OpenSSL. The following
 lines contain a simple example of a key and certification file generation.
@@ -757,6 +870,8 @@ to acknowledge a security exception.
 [t2ws::DefinePlugin]: #proc-t2wsdefineplugin
 [t2ws::DefineRoute]: #proc-t2wsdefineroute
 [t2ws::DefineStatusCode]: #proc-t2wsdefinestatuscode
+[t2ws::DisablePlugin]: #proc-t2wsdisableplugin
+[t2ws::EnablePlugin]: #proc-t2wsenableplugin
 [t2ws::GetMimeType]: #proc-t2wsgetmimetype
 [t2ws::GetStatusCode]: #proc-t2wsgetstatuscode
 [t2ws::SetResponse]: #proc-t2wssetresponse

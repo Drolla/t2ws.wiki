@@ -3,10 +3,11 @@
 ## Introduction
 
 This plugin provides basic HTTP authentication to the T<sup>2</sup>WS server. It is
-loaded by executing the following command :
+loaded and enabled by executing the following commands :
 
 ```
  package require t2ws::bauth
+ t2ws::EnablePlugin $Port t2ws::bauth
 ```
 
 After loading this package the available login credentials have to be defined

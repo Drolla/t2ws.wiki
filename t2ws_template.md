@@ -4,11 +4,12 @@
 
 This plugin extends the T<sup>2</sup>WS server with a template engine that process
 template files or raw response data to generate the desired output file
-(usually a HTML page). The plugin is loaded by executing the following
-command :
+(usually a HTML page). The plugin is loaded and enabled by executing the
+following commands :
 
 ```
  package require t2ws::template
+ t2ws::EnablePlugin $Port t2ws::template
 ```
 
 Once loaded the responder command can add the following response dictionary
