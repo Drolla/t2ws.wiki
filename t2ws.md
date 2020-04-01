@@ -823,7 +823,7 @@ Multiple plugin commands can be registered.
 #### Examples
 
 ```
- t2ws::DefinePlugin Pre ::MyT2wsPlugin
+ t2ws::DefinePlugin my_plugin Pre ::MyT2wsPlugin
 ```
 
 ## Secure connections
